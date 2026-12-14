@@ -77,4 +77,4 @@ PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH)
 
 # Inherit the proprietary files
-$(call inherit-product, vendor/smarttv/SmartTV/SmartTV-vendor.mk)
+$(call inherit-product, vendor/droidlogic/at30ao/at30ao-vendor.mk)

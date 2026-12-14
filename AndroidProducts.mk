@@ -4,9 +4,9 @@
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/lineage_SmartTV.mk
+    $(LOCAL_DIR)/lineage_at30ao.mk
 
 COMMON_LUNCH_CHOICES := \
-    lineage_SmartTV-user \
-    lineage_SmartTV-userdebug \
-    lineage_SmartTV-eng
+    lineage_at30ao-user \
+    lineage_at30ao-userdebug \
+    lineage_at30ao-eng

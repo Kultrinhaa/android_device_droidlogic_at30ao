@@ -10,12 +10,12 @@ from extract_utils.main import (
 )
 
 namespace_imports = [
-    'device/smarttv/SmartTV',
+    'device/droidlogic/at30ao',
 ]
 
 module = ExtractUtilsModule(
-    'SmartTV',
-    'smarttv',
+    'at30ao',
+    'droidlogic',
     namespace_imports=namespace_imports,
 )
 

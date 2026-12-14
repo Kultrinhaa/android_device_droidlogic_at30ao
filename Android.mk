@@ -5,6 +5,6 @@
 
 LOCAL_PATH := $(call my-dir)
 
-ifeq ($(TARGET_DEVICE),SmartTV)
+ifeq ($(TARGET_DEVICE),at30ao)
 include $(call all-subdir-makefiles,$(LOCAL_PATH))
 endif
