@@ -3,7 +3,6 @@
 # Atrace
 vendor/bin/hw/android.hardware.atrace@1.0-service
 vendor/etc/init/android.hardware.atrace@1.0-service.rc
-vendor/etc/vintf/manifest/android.hardware.atrace@1.0-service.xml
 
 # Audio
 vendor/bin/hw/android.hardware.audio.service-droidlogic
@@ -58,6 +57,13 @@ vendor/lib/shared-file-region-aidl-cpp.so
 
 # Audio (FX modules)
 vendor/lib/soundfx/libbalance.so
+vendor/lib/soundfx/libaudiopreprocessing.so
+vendor/lib/soundfx/libbundlewrapper.so
+vendor/lib/soundfx/libdownmix.so
+vendor/lib/soundfx/libeffectproxy.so
+vendor/lib/soundfx/libldnhncr.so
+vendor/lib/soundfx/libreverbwrapper.so
+vendor/lib/soundfx/libvisualizer.so
 vendor/lib/soundfx/libdpe.so
 vendor/lib/soundfx/libdynproc.so
 vendor/lib/soundfx/libhapticgenerator.so
@@ -69,7 +75,6 @@ vendor/lib/soundfx/libvirtualx.so
 vendor/lib/libvibrator.so
 
 # Audio configs
-etc/audio_effects.conf
 vendor/etc/a2dp_audio_policy_configuration.xml
 vendor/etc/audio_effects.conf
 vendor/etc/audio_effects.xml
@@ -93,6 +98,7 @@ vendor/etc/usb_audio_policy_configuration.xml
 # Bluetooth
 vendor/bin/hw/android.hardware.bluetooth@1.0-service-droidlogic
 vendor/etc/init/android.hardware.bluetooth@1.0-service-droidlogic.rc
+vendor/lib/hw/android.hardware.bluetooth@1.0-impl-droidlogic.so
 
 # Bluetooth (A2DP)
 vendor/lib/hw/android.hardware.bluetooth.audio@2.0-impl.so
@@ -102,7 +108,7 @@ vendor/lib/android.hardware.bluetooth.audio-impl.so
 vendor/bin/hw/android.hardware.boot@1.2-service.droidlogic
 vendor/etc/init/android.hardware.boot@1.2-bootloader.rc
 vendor/etc/init/android.hardware.boot@1.2-service.droidlogic.rc
-vendor/etc/vintf/manifest/android.hardware.boot@1.2.droidlogic.xml
+vendor/lib/hw/android.hardware.boot@1.0-impl-1.2.droidlogic.so
 
 # Camera
 vendor/bin/hw/android.hardware.camera.provider@2.5-service-droidlogic
@@ -120,7 +126,6 @@ vendor/lib/libge2d-2.0.so
 # CAS
 vendor/bin/hw/android.hardware.cas@1.2-service
 vendor/etc/init/android.hardware.cas@1.2-service.rc
-vendor/etc/vintf/manifest/android.hardware.cas@1.2-service.xml
 
 # Display
 vendor/bin/hw/android.hardware.graphics.allocator@4.0-service
@@ -128,7 +133,8 @@ vendor/bin/hw/android.hardware.graphics.composer@2.4-service.droidlogic
 vendor/bin/hw/android.hardware.memtrack-service.droidlogic
 vendor/etc/init/android.hardware.graphics.allocator@4.0-service.rc
 vendor/etc/init/android.hardware.graphics.composer@2.4-service.droidlogic.rc
-vendor/etc/vintf/manifest/android.hardware.graphics.composer@2.4-service.droidlogic.xml
+vendor/lib/hw/android.hardware.graphics.allocator@4.0-impl-arm.so
+vendor/lib/hw/android.hardware.graphics.mapper@4.0-impl-arm.so
 vendor/lib/egl/libGLES_mali.so
 vendor/lib/hw/gralloc.default.so
 vendor/lib/hw/hwcomposer.amlogic.so
@@ -149,9 +155,6 @@ vendor/bin/hw/android.hardware.drm@1.4-service.playready
 vendor/etc/init/android.hardware.drm-service.clearkey.rc
 vendor/etc/init/android.hardware.drm-service.widevine.rc
 vendor/etc/init/android.hardware.drm@1.4-service.playready.rc
-vendor/etc/vintf/manifest/android.hardware.drm-service.clearkey.xml
-vendor/etc/vintf/manifest/manifest_android.hardware.drm-service.widevine.xml
-vendor/etc/vintf/manifest/manifest_android.hardware.drm@1.4-service.playready.xml
 vendor/lib/mediacas/libclearkeycasplugin.so
 vendor/lib/mediadrm/libdrmclearkeyplugin.so
 vendor/lib/liboemcrypto.so
@@ -166,33 +169,24 @@ vendor/bin/hw/android.hardware.dumpstate-service.droidlogic
 # Gatekeeper
 vendor/bin/hw/android.hardware.gatekeeper@1.0-service.amlogic
 vendor/etc/init/android.hardware.gatekeeper@1.0-service.amlogic.rc
-vendor/etc/vintf/manifest/android.hardware.gatekeeper@1.0-service.amlogic.xml
 vendor/lib/libtrusty.so
 
 # Health
 vendor/bin/hw/android.hardware.health@2.1-service.droidlogic
 vendor/etc/init/android.hardware.health@2.1-service.droidlogic.rc
-vendor/etc/vintf/manifest/android.hardware.health@2.1-service.droidlogic.xml
+vendor/lib/hw/android.hardware.health@2.0-impl-2.1.droidlogic.so
 
 # IR
 vendor/bin/hw/android.hardware.ir-service.droidlogic
 vendor/bin/hw/android.hardware.ir@1.0-service
 vendor/etc/init/android.hardware.ir-service.droidlogic.rc
 vendor/etc/init/android.hardware.ir@1.0-service.rc
-vendor/etc/vintf/manifest/android.hardware.ir-service.droidlogic.xml
 vendor/lib/hw/android.hardware.ir@1.0-impl.so
 
 # Local time
 vendor/lib/hw/local_time.default.so
 
 # Media
-etc/seccomp_policy/mediacodec.policy
-lib/libmedia_codeclist.so
-lib/libstagefright_bufferpool@2.0.1.so
-lib/libstagefright_bufferqueue_helper_novndk.so
-lib/libstagefright_codecbase.so
-lib/libstagefright_framecapture_utils.so
-lib/libstagefright_surface_utils.so
 vendor/bin/hw/android.hardware.media.omx@1.0-service
 vendor/etc/init/android.hardware.media.omx@1.0-service.rc
 vendor/etc/seccomp_policy/mediacodec.policy
@@ -229,20 +223,16 @@ vendor/bin/hw/android.hardware.oemlock-service.droidlogic
 vendor/bin/hw/android.hardware.oemlock@1.0-service.droidlogic
 vendor/etc/init/android.hardware.oemlock-service.droidlogic.rc
 vendor/etc/init/android.hardware.oemlock@1.0-service.droidlogic.rc
-vendor/etc/vintf/manifest/android.hardware.oemlock-service.droidlogic.xml
-vendor/etc/vintf/manifest/android.hardware.oemlock@1.0-service.droidlogic.xml
 
 # Power
 vendor/bin/hw/android.hardware.power.aidl-service.droidlogic
 vendor/etc/init/android.hardware.power-service.libperfmgr.rc
-vendor/etc/vintf/manifest/android.hardware.power-service.xml
 vendor/lib/libdisppower.so
 vendor/lib/libperfmgr.so
 
 # Security
 vendor/bin/hw/android.hardware.security.keymint-service.amlogic
 vendor/etc/init/android.hardware.security.keymint-service.amlogic.rc
-vendor/etc/vintf/manifest/android.hardware.security.keymint-service.amlogic.xml
 vendor/lib/lib_android_keymaster_keymint_utils.so
 vendor/lib/libcppbor_external.so
 vendor/lib/libkeymint.so
@@ -250,7 +240,6 @@ vendor/lib/libkeymint.so
 # Thermal
 vendor/bin/hw/android.hardware.thermal@2.0-service.droidlogic
 vendor/etc/init/android.hardware.thermal@2.0-service.droidlogic.rc
-vendor/etc/vintf/manifest/android.hardware.thermal@2.0-service.droidlogic.xml
 
 # TV
 vendor/bin/hw/android.hardware.tv.cec@1.0-service
@@ -271,8 +260,6 @@ vendor/bin/hw/android.hardware.usb.gadget@1.2-service.droidlogic
 vendor/bin/hw/android.hardware.usb@1.0-service
 vendor/etc/init/android.hardware.usb.gadget@1.2-service.droidlogic.rc
 vendor/etc/init/android.hardware.usb@1.0-service.rc
-vendor/etc/vintf/manifest/android.hardware.usb.gadget@1.2-service.droidlogic.xml
-vendor/etc/vintf/manifest/android.hardware.usb@1.0-service.xml
 
 # Wi-Fi
 vendor/bin/hw/android.hardware.wifi@1.0-service.droidlogic
@@ -280,9 +267,6 @@ vendor/bin/hw/hostapd
 vendor/bin/hw/wpa_supplicant
 vendor/bin/wpa_cli
 vendor/etc/init/android.hardware.wifi@1.0-service.droidlogic.rc
-vendor/etc/vintf/manifest/android.hardware.wifi.hostapd.xml
-vendor/etc/vintf/manifest/android.hardware.wifi.supplicant.xml
-vendor/etc/vintf/manifest/android.hardware.wifi@1.0-service.droidlogic.xml
 vendor/lib/libkeystore-engine-wifi-hidl.so
 vendor/lib/libkeystore-wifi-hidl.so
 vendor/lib/libwifi-hal-aml.so
@@ -383,6 +367,17 @@ vendor/etc/wifi/p2p_supplicant_overlay.conf
 vendor/etc/wifi/wpa_supplicant.conf
 vendor/etc/wifi/wpa_supplicant_overlay.conf
 
+# Permissions
+vendor/etc/permissions/android.hardware.hardware_keystore.amlogic.xml
+vendor/etc/permissions/android.software.cant_save_state.xml
+vendor/etc/permissions/aosp_excluded_hardware.xml
+vendor/etc/permissions/com.droidlogic.appinstaller.xml
+vendor/etc/permissions/droidlogic.dtvkit.software.core.xml
+vendor/etc/permissions/droidlogic.software.core.xml
+vendor/etc/permissions/droidlogic.tv.software.core.xml
+vendor/etc/permissions/prime.xml
+vendor/etc/permissions/user-permissions.xml
+
 # Miscellaneous
 odm/etc/ms12/libdolbyms12.so
 odm/lib/libHwAudio_dcvdec.so
@@ -400,6 +395,7 @@ vendor/bin/Amlogic_EQ_Param_Generator
 vendor/bin/DecInfo_test
 vendor/bin/aiccmd
 vendor/bin/amlMpPlayerDemo.vendor
+vendor/bin/awk
 vendor/bin/bdt_unisoc
 vendor/bin/boringssl_self_test32
 vendor/bin/dolby_fw_dolbyms12
@@ -407,6 +403,7 @@ vendor/bin/dumpsys
 vendor/bin/esplayer
 vendor/bin/iwpriv
 vendor/bin/lcdhelper
+vendor/bin/logwrapper
 vendor/bin/meson_display_client
 vendor/bin/miracast_hdcp2
 vendor/bin/remotecfg
@@ -415,8 +412,11 @@ vendor/bin/rkp_factory_extraction_tool
 vendor/bin/rtkcmd
 vendor/bin/screencatch
 vendor/bin/screencontrol
+vendor/bin/sh
 vendor/bin/systemcontrol
 vendor/bin/tcondump
+vendor/bin/toolbox
+vendor/bin/toybox_vendor
 vendor/bin/tee-supplicant
 vendor/bin/tee_hdcp
 vendor/bin/tee_key_inject
@@ -565,21 +565,12 @@ vendor/etc/toptech/dvb/channels.json
 vendor/etc/toptech/dvb/channels.xml
 vendor/etc/toptech/isdb/channels.json
 vendor/etc/toptech/isdb/channels.xml
-vendor/etc/vintf/manifest/bluetooth_audio.xml
-vendor/etc/vintf/manifest/dumpstate-default.droidlogic.xml
-vendor/etc/vintf/manifest/lights.xml
-vendor/etc/vintf/manifest/manifest_tv.xml
-vendor/etc/vintf/manifest/memtrack-amlogic.xml
-vendor/etc/vintf/manifest/vendor.amlogic.hardware.dtvkitserver@1.0.xml
-vendor/etc/vintf/manifest/vendor.amlogic.hardware.screencontrol@1.0.xml
-vendor/etc/vintf/manifest/vendor.amlogic.hardware.subtitleserver@1.0.xml
 vendor/etc/bootvideo
 vendor/etc/bootvideo.zip
 vendor/etc/custom_volume_tables.xml
 vendor/etc/default_wallpaper.png
 vendor/etc/dtvkitserver_releaseinfo.txt
 vendor/etc/framerate.cfg
-vendor/etc/fstab.amlogic
 vendor/etc/lowmemorykiller.txt
 vendor/etc/lowmemorykiller_2G.txt
 vendor/etc/lowmemorykiller_512M.txt

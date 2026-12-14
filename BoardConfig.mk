@@ -42,6 +42,11 @@ TARGET_KERNEL_ARCH := arm
 TARGET_BOOTLOADER_BOARD_NAME := at30ao
 TARGET_NO_BOOTLOADER := true
 
+## BUILD_BROKEN_*
+# extract-utils installs vendor libraries and binaries with PRODUCT_COPY_FILES.
+# This is the same escape hatch used by the upstream Amlogic common tree.
+BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
+
 # Display
 TARGET_SCREEN_DENSITY := 240
 
