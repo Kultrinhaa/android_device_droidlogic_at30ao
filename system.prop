@@ -53,3 +53,9 @@ ro.product.cpu.abi2=armeabi
 security.perf_harden=1
 vendor.realtek.bluetooth.en=false
 
+# Hardware
+# The stock bootloader passes androidboot.hardware=amlogic; first-stage init
+# uses it to find fstab.amlogic. Keep ro.hardware explicit as well so later
+# property consumers see the same value if a custom bootloader omits it.
+ro.hardware=amlogic
+
