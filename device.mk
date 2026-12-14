@@ -4,12 +4,9 @@
 #
 
 # A/B
-$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota.mk)
-
-PRODUCT_PACKAGES += \
-    android.hardware.boot@1.2-impl \
-    android.hardware.boot@1.2-impl.recovery \
-    android.hardware.boot@1.2-service
+# The stock vendor.prop enables virtual A/B compression and userspace
+# snapshots, and the stock vendor_boot carries snapuserd and the fs tools.
+$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/compression.mk)
 
 PRODUCT_PACKAGES += \
     update_engine \
@@ -40,11 +37,6 @@ PRODUCT_PACKAGES += \
     android.hardware.fastboot@1.1-impl-mock \
     fastbootd
 
-# Health
-PRODUCT_PACKAGES += \
-    android.hardware.health@2.1-impl \
-    android.hardware.health@2.1-service
-
 # Overlays
 PRODUCT_ENFORCE_RRO_TARGETS := *
 
@@ -69,8 +61,9 @@ PRODUCT_PACKAGES += \
     init.amlogic.usb.rc \
     init.amlogic.wifi.rc \
 
+# The first-stage fstab is looked up as fstab.amlogic in the vendor ramdisk.
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/rootdir/etc/fstab.amlogic:$(TARGET_VENDOR_RAMDISK_OUT)/first_stage_ramdisk/fstab.amlogic
+    $(LOCAL_PATH)/rootdir/etc/fstab.amlogic:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.amlogic
 
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \

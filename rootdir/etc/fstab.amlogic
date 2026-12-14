@@ -1,3 +1,7 @@
+# Stock Amlogic at30ao fstab, extracted from /vendor/etc/fstab.amlogic.
+# The system line keeps avb_keys=/avb from stock; /avb is absent, but
+# avb=vbmeta_system takes precedence, so fs_mgr ignores avb_keys.
+# /dev/block/toptech is device-provisioned and not part of AML962T.img.
 system                                                        /system                 ext4     ro,barrier=1          wait,slotselect,avb=vbmeta_system,logical,first_stage_mount,avb_keys=/avb
 system_ext                                                    /system_ext             ext4     ro,barrier=1          wait,slotselect,avb=vbmeta_system,logical,first_stage_mount
 system_dlkm                                                   /system_dlkm            ext4     ro,barrier=1          wait,slotselect,avb=vbmeta_system,logical,first_stage_mount

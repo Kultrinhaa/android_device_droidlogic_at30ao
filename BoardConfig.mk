@@ -7,29 +7,30 @@ DEVICE_PATH := device/droidlogic/at30ao
 
 # A/B
 AB_OTA_UPDATER := true
+
 AB_OTA_PARTITIONS += \
+    boot \
+    dtbo \
+    odm \
+    odm_dlkm \
+    product \
     system \
     system_dlkm \
-    odm_dlkm \
     system_ext \
-    odm \
+    vbmeta \
     vendor \
-    product \
+    vendor_boot \
     vendor_dlkm
-BOARD_USES_RECOVERY_AS_BOOT := true
 
 # Architecture
 TARGET_ARCH := arm
-TARGET_ARCH_VARIANT := armv7-a-neon
+TARGET_ARCH_VARIANT := armv8-a
 TARGET_CPU_ABI := armeabi-v7a
 TARGET_CPU_ABI2 := armeabi
+TARGET_CPU_SMP := true
 TARGET_CPU_VARIANT := generic
 TARGET_CPU_VARIANT_RUNTIME := cortex-a55
-
-TARGET_USES_64_BIT_BINDER := true
-
-# APEX
-OVERRIDE_TARGET_FLATTEN_APEX := true
+TARGET_KERNEL_ARCH := arm
 
 # Bootloader
 TARGET_BOOTLOADER_BOARD_NAME := at30ao
@@ -39,64 +40,90 @@ TARGET_NO_BOOTLOADER := true
 TARGET_SCREEN_DENSITY := 240
 
 # Kernel
+# The stock kernel is a 32-bit ARM Linux 5.4.242 uImage. It is loaded from
+# vendor_boot; the v4 vendor_boot header carries the load addresses.
 BOARD_BOOT_HEADER_VERSION := 4
-BOARD_KERNEL_BASE := 0x02078000
-BOARD_KERNEL_CMDLINE := androidboot.dynamic_partitions=true androidboot.dynamic_partitions_retrofit=true androidboot.dtbo_idx=0 androidboot.boot_devices=soc/ffe07000.mmc use_uvm=1 printk.devkmsg=on buildvariant=userdebug
+BOARD_KERNEL_BASE := 0
+BOARD_KERNEL_CMDLINE := androidboot.dynamic_partitions=true androidboot.dynamic_partitions_retrofit=true androidboot.dtbo_idx=0 androidboot.boot_devices=soc/ffe07000.mmc use_uvm=1 printk.devkmsg=on
+BOARD_KERNEL_IMAGE_NAME := uImage
 BOARD_KERNEL_PAGESIZE := 2048
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
-BOARD_KERNEL_IMAGE_NAME := Image
-BOARD_INCLUDE_DTB_IN_BOOTIMG := true
-BOARD_KERNEL_SEPARATED_DTBO := true
-TARGET_KERNEL_CONFIG := at30ao_defconfig
-TARGET_KERNEL_SOURCE := kernel/droidlogic/at30ao
+BOARD_MKBOOTIMG_ARGS += --kernel_offset 0x02080000 --ramdisk_offset 0x01000000 --tags_offset 0x100 --dtb_offset 0x1f00000
+BOARD_RAMDISK_USE_LZ4 := true
 
 # Kernel - prebuilt
+# No kernel source tree is shipped. Use the stock uImage, DTB and DTBO.
 TARGET_FORCE_PREBUILT_KERNEL := true
-ifeq ($(TARGET_FORCE_PREBUILT_KERNEL),true)
+TARGET_KERNEL_VERSION := 5.4
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilts/kernel
-TARGET_PREBUILT_DTB := $(DEVICE_PATH)/prebuilts/dtb.img
-BOARD_MKBOOTIMG_ARGS += --dtb $(TARGET_PREBUILT_DTB)
-BOARD_INCLUDE_DTB_IN_BOOTIMG := 
+BOARD_INCLUDE_DTB_IN_BOOTIMG := true
+BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilts/dtb
 BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/prebuilts/dtbo.img
-BOARD_KERNEL_SEPARATED_DTBO := 
-endif
+
+# Kernel modules
+# The stock vendor_dlkm carries 71 modules. Keep the stock load order and let
+# the build generate modules.dep/alias/softdep for this exact set.
+BOARD_VENDOR_KERNEL_MODULES := $(wildcard $(DEVICE_PATH)/prebuilts/modules/*.ko)
+BOARD_VENDOR_KERNEL_MODULES_LOAD := $(addprefix $(DEVICE_PATH)/prebuilts/modules/,$(shell cat $(DEVICE_PATH)/prebuilts/modules/modules.load))
 
 # Partitions
 BOARD_FLASH_BLOCK_SIZE := 131072 # (BOARD_KERNEL_PAGESIZE * 64)
 BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
 BOARD_DTBOIMG_PARTITION_SIZE := 2097152
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 25165824
-BOARD_SUPER_PARTITION_SIZE := 9126805504 # TODO: Fix hardcoded value
+BOARD_METADATAIMAGE_PARTITION_SIZE := 16777216
+BOARD_USES_METADATA_PARTITION := true
+
+# Partitions - dynamic
+# Stock super is 0x74400000 (1860 MiB); the group is 0x74000000 (1856 MiB).
+BOARD_SUPER_PARTITION_SIZE := 1950351360
 BOARD_SUPER_PARTITION_GROUPS := smarttv_dynamic_partitions
+BOARD_BUILD_SUPER_IMAGE_BY_DEFAULT := true
 BOARD_SMARTTV_DYNAMIC_PARTITIONS_PARTITION_LIST := \
     system \
     system_dlkm \
-    odm_dlkm \
     system_ext \
-    odm \
-    vendor \
     product \
-    vendor_dlkm
-BOARD_SMARTTV_DYNAMIC_PARTITIONS_SIZE := 9122611200 # TODO: Fix hardcoded value
+    vendor \
+    vendor_dlkm \
+    odm \
+    odm_dlkm
+BOARD_SMARTTV_DYNAMIC_PARTITIONS_SIZE := 1946157056
+
+# Partitions - file systems
+TARGET_USERIMAGES_USE_EXT4 := true
+TARGET_USERIMAGES_USE_F2FS := true
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_ODMIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_SYSTEM_DLKMIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_ODM_DLKMIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := ext4
+
+# Partitions - DLKM mount points
+TARGET_COPY_OUT_SYSTEM_DLKM := system_dlkm
+TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
+TARGET_COPY_OUT_ODM_DLKM := odm_dlkm
 
 # Platform
 TARGET_BOARD_PLATFORM := t5w
 
 # Properties
+# The stock system_ext/system_dlkm/odm/odm_dlkm/vendor_dlkm build.prop files
+# only contain generated identity data, so they are not overridden here.
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 TARGET_PRODUCT_PROP += $(DEVICE_PATH)/product.prop
-TARGET_SYSTEM_EXT_PROP += $(DEVICE_PATH)/system_ext.prop
-TARGET_SYSTEM_DLKM_PROP += $(DEVICE_PATH)/system_dlkm.prop
-TARGET_ODM_PROP += $(DEVICE_PATH)/odm.prop
-TARGET_ODM_DLKM_PROP += $(DEVICE_PATH)/odm_dlkm.prop
-TARGET_VENDOR_DLKM_PROP += $(DEVICE_PATH)/vendor_dlkm.prop
 
 # Recovery
+# Recovery lives in vendor_boot, matching the stock layout. The fstab is
+# also copied to first_stage_ramdisk/fstab.amlogic by device.mk.
+BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.amlogic
 TARGET_RECOVERY_PIXEL_FORMAT := BGRA_8888
-TARGET_USERIMAGES_USE_EXT4 := true
-TARGET_USERIMAGES_USE_F2FS := true
 
 # Security patch level
 VENDOR_SECURITY_PATCH := 2023-04-05
