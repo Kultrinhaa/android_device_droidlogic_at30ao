@@ -8,6 +8,11 @@ DEVICE_PATH := device/droidlogic/at30ao
 # A/B
 AB_OTA_UPDATER := true
 
+# The tree updates these partitions. The list follows the stock package except
+# for vbmeta_system, whose image the OEM package does not ship. bootloader, oem
+# and odm_ext are deliberately excluded: the bootloader is vendor-signed, oem
+# stays stock and is chained from the generated vbmeta, and odm_ext carries the
+# TV panel/tuner database.
 AB_OTA_PARTITIONS += \
     boot \
     dtbo \
@@ -18,6 +23,7 @@ AB_OTA_PARTITIONS += \
     system_dlkm \
     system_ext \
     vbmeta \
+    vbmeta_system \
     vendor \
     vendor_boot \
     vendor_dlkm
@@ -129,12 +135,27 @@ TARGET_RECOVERY_PIXEL_FORMAT := BGRA_8888
 VENDOR_SECURITY_PATCH := 2023-04-05
 
 # Verified Boot
+# Stock signs the top-level vbmeta with the public AOSP RSA-2048 test key
+# (public key SHA-1 cdbb77177f731920bbe0a0f94f84d9038ae0617d). The stock oem
+# partition is a chained vbmeta signed with the public RSA-4096 test key
+# (SHA-1 2597c218aae470a130f61162feaae70afd97f011); the tree does not rebuild
+# oem but keeps the chain descriptor so the stock partition stays verifiable
+# and mountable. The top-level vbmeta has Flags: 0, so no --flags argument is
+# passed.
 BOARD_AVB_ENABLE := true
-BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
-BOARD_AVB_VENDOR_BOOT_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem
-BOARD_AVB_VENDOR_BOOT_ALGORITHM := SHA256_RSA4096
-BOARD_AVB_VENDOR_BOOT_ROLLBACK_INDEX := 1
-BOARD_AVB_VENDOR_BOOT_ROLLBACK_INDEX_LOCATION := 1
+BOARD_AVB_ALGORITHM := SHA256_RSA2048
+BOARD_AVB_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
+BOARD_AVB_ROLLBACK_INDEX := 0
+# Match the stock chain descriptor: oem at rollback index location 1.
+BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += \
+    --chain_partition oem:1:$(DEVICE_PATH)/avb/oem.avbpubkey
+# The stock fstab verifies system, system_ext and system_dlkm against a
+# separate vbmeta_system, so chain that partition from the top-level vbmeta.
+BOARD_AVB_VBMETA_SYSTEM := system system_ext system_dlkm
+BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := SHA256_RSA2048
+BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
+BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
+BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 
 # VINTF
 DEVICE_MANIFEST_FILE += $(DEVICE_PATH)/manifest.xml
